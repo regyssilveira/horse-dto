@@ -1,0 +1,33 @@
+# Delphi compiler outputs
+*.dcu
+*.ddp
+*.dof
+*.bak
+*.~*
+*.local
+*.identcache
+*.projdata
+*.tvsconfig
+*.dsk
+
+# Executables and libraries
+*.exe
+*.dll
+*.bpl
+*.dpl
+*.dcp
+*.so
+*.dylib
+*.app
+
+# Log files
+*.log
+dunitx-results.xml
+
+# Boss package manager modules
+/modules/
+/boss-lock.json
+/bin/
+/lib/
+/Win32/
+/Win64/
