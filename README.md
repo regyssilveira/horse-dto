@@ -154,3 +154,9 @@ property CPF: string read FCPF write FCPF;
 * **Sistemas Operacionais:** Windows e Linux.
 * **Tipos de Origem:** Mapeia propriedades vindas de JSON (Body), Query string, Route Params (`:id`) e Form Fields (application/x-www-form-urlencoded).
 * **DTOs Aninhados:** Suporta validação e mapeamento recursivo de classes internas.
+
+---
+
+## 📄 Licença
+
+Este projeto está licenciado sob a [Apache License 2.0](LICENSE).
