@@ -31,3 +31,7 @@ dunitx-results.xml
 /lib/
 /Win32/
 /Win64/
+
+*.ppu
+
+*.o
