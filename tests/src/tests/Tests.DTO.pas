@@ -132,7 +132,6 @@ var
   LJSON: {$IF DEFINED(FPC)}TJSONData{$ELSE}TJSONValue{$ENDIF};
 begin
   Result := THorseRequest.Create(nil);
-  Result.Populate(AMethod, mtPost, '/test', 'application/json', '127.0.0.1');
   
   {$IF DEFINED(FPC)}
   LJSON := GetJSON(AJSONContent);
@@ -140,7 +139,7 @@ begin
   LJSON := TJSONObject.ParseJSONValue(AJSONContent);
   {$ENDIF}
   if Assigned(LJSON) then
-    Result.Body(LJSON, True); // O THorseRequest assume a posse do JSON e libera no Free/Clear
+    Result.Body(LJSON); // O THorseRequest assume a posse do JSON e libera no Destroy
 end;
 
 { TTestHorseDTO }
@@ -207,6 +206,7 @@ procedure TTestHorseDTO.TestRequiredValidationFailure;
 var
   LReq: THorseRequest;
   LJSON: TJSONObject;
+  LRaised: Boolean;
 begin
   LJSON := TJSONObject.Create;
   try
@@ -222,13 +222,14 @@ begin
     LReq := CreateMockRequest(LJSON.ToJSON);
     {$ENDIF}
     try
-      Assert.WillRaise(
-        procedure
-        begin
-          THorseDTO<TUsuarioDTO>.BindAndValidate(LReq);
-        end,
-        EHorseDTOValidationError
-      );
+      LRaised := False;
+      try
+        THorseDTO<TUsuarioDTO>.BindAndValidate(LReq);
+      except
+        on EHorseDTOValidationError do
+          LRaised := True;
+      end;
+      Assert.IsTrue(LRaised, 'A validação obrigatória deve gerar EHorseDTOValidationError');
     finally
       LReq.Free;
     end;
@@ -456,7 +457,8 @@ begin
       Res.Send(LMsgStr);
     end;
 
-  THorse.Post('/test-dto-ok', LMiddlewares, LCallback);
+  THorse.Use('/test-dto-ok', LMiddlewares);
+  THorse.Post('/test-dto-ok', LCallback);
 
   LServerThread := TThread.CreateAnonymousThread(
     procedure
@@ -506,7 +508,7 @@ begin
     end;
   finally
     LBody.Free;
-    THorse.StopListenGraceful(1000);
+    THorse.StopListen;
     LServerThread.WaitFor;
     LServerThread.Free;
   end;
@@ -543,7 +545,8 @@ begin
       Res.Send('Nao deve chegar aqui');
     end;
 
-  THorse.Post('/test-dto-fail', LMiddlewares, LCallback);
+  THorse.Use('/test-dto-fail', LMiddlewares);
+  THorse.Post('/test-dto-fail', LCallback);
 
   LServerThread := TThread.CreateAnonymousThread(
     procedure
@@ -620,8 +623,8 @@ begin
       LJSONRes := TJSONObject.ParseJSONValue(LRes) as TJSONObject;
       try
         Assert.IsNotNull(LJSONRes, 'LJSONRes não deve ser nulo (falha no parse)');
-        LErrorVal := LJSONRes.GetValue('title');
-        Assert.IsNotNull(LErrorVal, 'Campo "title" não encontrado no JSON');
+        LErrorVal := LJSONRes.GetValue('error');
+        Assert.IsNotNull(LErrorVal, 'Campo "error" não encontrado no JSON');
         Assert.AreEqual('Erro de validação de DTO', LErrorVal.Value);
         
         LErrorsVal := LJSONRes.GetValue('errors');
@@ -649,7 +652,7 @@ begin
     end;
   finally
     LBody.Free;
-    THorse.StopListenGraceful(1000);
+    THorse.StopListen;
     LServerThread.WaitFor;
     LServerThread.Free;
   end;

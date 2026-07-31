@@ -368,7 +368,8 @@ end;
 
 constructor EHorseDTOValidationError.Create(const AErrors: TArray<THorseDTOValidationErrorDetail>);
 begin
-  inherited Create('Erro de validação de DTO');
+  inherited Create;
+  Error('Erro de validação de DTO');
   FErrors := AErrors;
   Status(THTTPStatus.BadRequest);
 end;
@@ -628,7 +629,7 @@ begin
           {$ENDIF}
         end;
 
-        if not Assigned(LJSONItem) then
+        if not Assigned(LJSONItem) and not LHasBodyJSON then
         begin
           if AReq.Params.TryGetValue(LProp.Name, LStrValue) or
              AReq.Params.TryGetValue(LowerCase(LProp.Name), LStrValue) or
@@ -755,7 +756,7 @@ begin
       try
         THorseDTO.Bind(Req, LInstance);
         THorseDTO.Validate(LInstance);
-        Req.Body(LInstance, True);
+        Req.Body(LInstance);
       except
         on E: EHorseDTOValidationError do
         begin
